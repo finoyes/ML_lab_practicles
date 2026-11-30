@@ -1,0 +1,118 @@
+================================================================================
+LAB 09: CUSTOMER SEGMENTATION USING K-MEANS CLUSTERING
+================================================================================
+
+[Section 5] Loaded dataset from: data\processed\olist_orders_feature_engineered.csv
+Dataset shape: (99441, 33)
+Dataset columns: ['total_price', 'total_freight', 'total_items', 'unique_products', 'unique_sellers', 'order_month', 'order_day_of_week', 'order_hour', 'estimated_delivery_days', 'total_payment_value', 'max_payment_installments', 'payment_types_count', 'average_item_price', 'freight_ratio', 'items_per_seller']... (33 total)
+
+Order rows: 99441
+Unique customers: 62727
+
+[Section 5 Questions & Answers]:
+Q1: How many order rows and unique customers are present?
+A1: 99441 order rows and 62727 unique customers.
+Q2: Why can these counts differ?
+A2: Multiple orders can be placed by the same customer over time. Hence, order count >= unique customer count.
+Q3: What would go wrong if individual orders were treated as separate customers?
+A3: Repeat purchasing behaviour would be split across multiple rows, falsifying customer frequency and distorting total lifetime spend per customer.
+
+[Section 6] Purchase timestamp prepared. Records after timestamp cleanup: 99441
+
+[Section 7] Order status counts:
+order_status
+delivered      96107
+shipped          983
+canceled         903
+unavailable      508
+processing       361
+invoiced         292
+created          189
+approved          98
+Retained delivered orders: 96107 rows
+Monetary feature selected: 'total_payment_value'
+
+[Section 8] Recency reference date (cutoff): 2018-10-17 00:00:00
+Customer-level shape: (61477, 10)
+Unique customer keys: 61477
+
+[Section 9] Summary statistics of base customer features:
+                       count    mean     std   min     25%     50%     75%     max
+recency_days         61477.0  326.26  217.96  1.00  136.00  298.00  500.00   773.0
+frequency            61477.0    1.56    0.80  1.00    1.00    1.00    2.00     9.0
+monetary             61477.0  240.92  243.79  1.88   79.18  164.63  318.16  4289.6
+average_order_value  61477.0  154.20  149.46  1.88   64.27  113.01  193.02  4289.6
+
+Order frequency counts (Top 10):
+frequency
+1    36472
+2    17513
+3     5753
+4     1409
+5      276
+6       48
+7        3
+8        2
+9        1
+Percentage of customers with only 1 order: 59.33%
+
+[Section 9 Questions & Answers]:
+Q1: Is spending skewed?
+A1: Yes, extremely right-skewed. Monetary mean is $240.92 while median is $164.63, with maximum reaching $4289.60.
+Q2: How many customers have one order?
+A2: 36,472 customers (59.33% of the population).
+Q3: Could a few large spending values dominate distance calculations?
+A3: Absolutely. Without skewness reduction, Euclidean distances would be almost entirely governed by high spenders and outlier purchases.
+
+[Section 10] Features selected for clustering: ['recency_days', 'frequency', 'monetary', 'average_order_value', 'average_freight', 'average_items_per_order', 'average_unique_products_per_order']
+Missing values check before cleaning:
+recency_days                         0
+frequency                            0
+monetary                             0
+average_order_value                  0
+average_freight                      0
+average_items_per_order              0
+average_unique_products_per_order    0
+Final feature matrix shape: (61477, 7)
+
+[Section 11] Features transformed with log1p(x): ['recency_days', 'frequency', 'monetary', 'average_order_value', 'average_freight', 'average_items_per_order', 'average_unique_products_per_order']
+
+[Section 12] Scaled feature matrix shape: (61477, 7)
+Feature means (after scaling): [-0. -0. -0.  0.  0. -0. -0.]
+Feature standard deviations:   [1. 1. 1. 1. 1. 1. 1.]
+
+[Section 14] Investigating candidate values of k (2 to 8)...
+
+Clustering Evaluation by k:
+ k   inertia  silhouette_score
+ 2 311103.46            0.3007
+ 3 241668.23            0.2633
+ 4 206973.84            0.2374
+ 5 189105.88            0.2298
+ 6 171873.95            0.2360
+ 7 158282.43            0.2395
+ 8 148319.42            0.2311
+
+[Section 15] Fitting final K-Means model with chosen k = 4...
+
+[Section 16] Cluster Sizes and Proportions:
+         customer_count  percentage
+cluster                            
+0                 13467       21.91
+1                 15471       25.17
+2                 16530       26.89
+3                 16009       26.04
+
+[Section 17] Cluster Profiles (Medians across original features):
+         customer_count  percentage  recency_days  frequency  monetary  average_order_value  average_freight  average_items_per_order  average_unique_products_per_order
+cluster                                                                                                                                                                 
+0                 13467       21.91         352.0        1.0    131.94               104.67            69.90                      2.0                                2.0
+1                 15471       25.17         130.0        2.0    348.12               138.62            37.88                      1.5                                1.5
+2                 16530       26.89         388.0        1.0    222.64               186.79            26.49                      1.0                                1.0
+3                 16009       26.04         366.0        1.0     58.15                52.04            28.37                      1.0                                1.0
+
+[Section 18] PCA Variance explained by 2 components: 0.685 (68.5%)
+
+[Section 19] Successfully saved results:
+  - Customer segments: data\processed\olist_customer_segments.csv
+  - Cluster profiles:  data\processed\olist_customer_cluster_profile.csv
